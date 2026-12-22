@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:51",
+  "updated_at": "2026-12-22 14:58",
   "currency": "CNY (含13%增值税)",
   "price_tier": "100片批量单价",
   "watchlist": [
@@ -291,96 +291,96 @@
       "items": [
         {
           "mpn": "GQM1875C2E4R0WB12D",
-          "price_rmb": 0.97,
-          "domestic_rmb": 0.48,
+          "price_rmb": 1.61,
+          "domestic_rmb": 0.81,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "C06CF100F-9ZN-X0T",
-          "price_rmb": 24.17,
-          "domestic_rmb": 12.09,
+          "price_rmb": 31.86,
+          "domestic_rmb": 15.93,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "GQM1875C2ER30WB12D",
-          "price_rmb": 1.13,
-          "domestic_rmb": 0.57,
+          "price_rmb": 1.86,
+          "domestic_rmb": 0.93,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "C3225C0G3A223J250AC",
-          "price_rmb": 6.34,
-          "domestic_rmb": 3.17,
+          "price_rmb": 7.87,
+          "domestic_rmb": 3.94,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "GCM32E5C3A103JX01K",
-          "price_rmb": 2.95,
-          "domestic_rmb": 1.47,
+          "price_rmb": 4.43,
+          "domestic_rmb": 2.22,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "VJ1210A222JXGTW1HV",
-          "price_rmb": 1.7,
-          "domestic_rmb": 0.85,
+          "price_rmb": 2.25,
+          "domestic_rmb": 1.13,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "700B222JTN50XT1K",
-          "price_rmb": 202.46,
-          "domestic_rmb": 101.23,
+          "price_rmb": 206.51,
+          "domestic_rmb": 103.25,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "700B512JT50XT1K",
-          "price_rmb": 270.86,
-          "domestic_rmb": 135.43,
+          "price_rmb": 274.35,
+          "domestic_rmb": 137.17,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "700B151JT300XT",
-          "price_rmb": 44.89,
-          "domestic_rmb": 22.45,
+          "price_rmb": 51.63,
+          "domestic_rmb": 25.81,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "CGA4J3X8R1E474K125AB",
-          "price_rmb": 0.84,
-          "domestic_rmb": 0.42,
+          "price_rmb": 1.35,
+          "domestic_rmb": 0.67,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "C2012X8R1E474K125AB",
-          "price_rmb": 0.72,
-          "domestic_rmb": 0.36,
+          "price_rmb": 1.17,
+          "domestic_rmb": 0.58,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "CGA4J3X8R1E474K125AE",
-          "price_rmb": 1.01,
-          "domestic_rmb": 0.51,
+          "price_rmb": 1.59,
+          "domestic_rmb": 0.79,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
@@ -404,7 +404,7 @@
         {
           "mpn": "C2220H474J5GACTU",
           "price_rmb": 446.47,
-          "domestic_rmb": 223.24,
+          "domestic_rmb": 223.23,
           "lead_time": "现货",
           "stock_status": "紧张",
           "carried_forward": false
@@ -427,24 +427,24 @@
         },
         {
           "mpn": "2225HC153KAT1A",
-          "price_rmb": 19.21,
-          "domestic_rmb": 9.61,
+          "price_rmb": 22.83,
+          "domestic_rmb": 11.42,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "HV2225Y222KXHATHV",
-          "price_rmb": 16.35,
-          "domestic_rmb": 8.17,
+          "price_rmb": 19.45,
+          "domestic_rmb": 9.72,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
         },
         {
           "mpn": "C2225X103KHRACTU",
-          "price_rmb": 15.42,
-          "domestic_rmb": 7.71,
+          "price_rmb": 18.58,
+          "domestic_rmb": 9.29,
           "lead_time": "现货",
           "stock_status": "正常",
           "carried_forward": false
