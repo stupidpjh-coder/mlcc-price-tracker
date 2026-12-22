@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>功率 MLCC 每日行情与对标看板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #f6f4ef;
+      --bg-card: rgba(255, 255, 255, 0.84);
+      --border-soft: rgba(148, 163, 184, 0.25);
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+    }
+    .dark {
+      --bg-base: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.82);
+      --border-soft: rgba(148, 163, 184, 0.18);
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+    }
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-200 pb-12">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 glass border-b">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">功率 MLCC 每日行情风向标</h1>
+          <span id="modeBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium">公开行情版</span>
+        </div>
+        <p class="text-xs mt-0.5" style="color: var(--text-sub)">
+          更新：<span id="updatedAt">--</span> · 口径：<span id="priceTier">100片含税人民币</span> · 锁定 20 颗国际大厂现货
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="unitToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium glass hover:opacity-85 transition">
+          单片价 (RMB/PCS)
+        </button>
+        <button id="modeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium glass hover:opacity-85 transition" title="切换对外行情版/内部测算版">
+          🔒 内部测算
+        </button>
+        <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium glass cursor-pointer hover:opacity-85 transition hidden sm:inline-flex items-center">
+          📥 导入 CSV
+          <input id="csvInput" type="file" accept=".csv" class="hidden" />
+        </label>
+        <button id="themeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium glass hover:opacity-85 transition">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 核心指标概览卡片 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-xs" style="color: var(--text-sub)">锁定风向标料号</div>
+        <div class="text-xl sm:text-2xl font-bold mt-1" id="kpiTotal">20</div>
+        <div class="text-[11px] mt-1 text-emerald-600 dark:text-emerald-400" id="kpiDays">已归档 1 天真实行情</div>
+      </div>
+      <div class="glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-xs" style="color: var(--text-sub)">200℃ 超高温中位价</div>
+        <div class="text-xl sm:text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400" id="kpiHighTemp">--</div>
+        <div class="text-[11px] mt-1" style="color: var(--text-sub)">KEMET C2220H 系列</div>
+      </div>
+      <div class="glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-xs" style="color: var(--text-sub)">1111 微波射频中位价</div>
+        <div class="text-xl sm:text-2xl font-bold mt-1 text-indigo-600 dark:text-indigo-400" id="kpiRF">--</div>
+        <div class="text-[11px] mt-1" style="color: var(--text-sub)">ATC 700B 高Q系列</div>
+      </div>
+      <div class="glass rounded-2xl p-3.5 sm:p-4">
+        <div class="text-xs" style="color: var(--text-sub)">库存紧张/缺货预警</div>
+        <div class="text-xl sm:text-2xl font-bold mt-1 text-rose-600 dark:text-rose-400" id="kpiAlert">--</div>
+        <div class="text-[11px] mt-1" style="color: var(--text-sub)">现货 &lt; 500 颗自动标红</div>
+      </div>
+    </section>
+
+    <!-- 6大规格组风向标（横向滑动支持手机端） -->
+    <section>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-bold">6 大规格组大盘风向标</h2>
+        <span class="text-xs" style="color: var(--text-sub)">点击分组可快速筛选</span>
+      </div>
+      <div id="groupCards" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 snap-x"></div>
+    </section>
+
+    <!-- 筛选栏 -->
+    <section class="glass rounded-2xl p-3 flex flex-wrap items-center gap-2.5">
+      <input id="searchInput" type="text" placeholder="搜料号、品牌、规格或应用场景..."
+        class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl text-sm bg-white/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+      <select id="groupFilter" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <option value="ALL">全部规格组</option>
+      </select>
+      <select id="brandFilter" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm bg-white/70 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <option value="ALL">全部品牌</option>
+      </select>
+      <button id="resetFilter" class="px-3 py-1.5 rounded-xl text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-900/30">
+        重置
+      </button>
+    </section>
+
+    <!-- 主内容区：左侧列表（桌面表格 / 手机卡片） + 右侧详情与双图 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 左侧：数据列表 (7列) -->
+      <div class="lg:col-span-7 space-y-3">
+        <!-- 桌面端表格 -->
+        <div class="hidden md:block glass rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200/80 dark:border-slate-700/80" style="color: var(--text-sub)">
+                  <th class="py-3 px-3 font-semibold">系列 / 场景</th>
+                  <th class="py-3 px-3 font-semibold">品牌与料号</th>
+                  <th class="py-3 px-3 font-semibold text-right" id="thPrice">市场参考价</th>
+                  <th class="py-3 px-3 font-semibold text-right internal-only hidden">国产对标价</th>
+                  <th class="py-3 px-3 font-semibold text-center">状态</th>
+                </tr>
+              </thead>
+              <tbody id="desktopTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-700/50"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 手机端卡片流 -->
+        <div id="mobileCardList" class="md:hidden space-y-2.5"></div>
+      </div>
+
+      <!-- 右侧：选中料号走势 + 内部测算 + 6组对比图 (5列) -->
+      <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+
+        <!-- 选中料号详情卡 -->
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="detailSeries" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">--</span>
+              <span id="detailScene" class="text-xs ml-1.5" style="color: var(--text-sub)">--</span>
+              <h3 id="detailMpn" class="text-base font-bold mt-1.5 break-all">--</h3>
+              <p id="detailSpec" class="text-xs mt-0.5" style="color: var(--text-sub)">--</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px]" style="color: var(--text-sub)">当前标杆价</div>
+              <div id="detailPrice" class="text-lg font-bold text-amber-600 dark:text-amber-400">--</div>
+              <div id="detailDelta" class="text-[11px] mt-0.5">--</div>
+            </div>
+          </div>
+
+          <!-- 内部测算模块（仅内部视角可见） -->
+          <div id="internalBox" class="internal-only hidden mt-3.5 p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/50 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-blue-900 dark:text-blue-200">内部降本测算（实时可改）</span>
+              <span id="detailDomTag" class="text-[11px] text-blue-600 dark:text-blue-300">5折估算值</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs shrink-0" style="color: var(--text-sub)">国产单片价 (¥)</label>
+              <input id="domPriceInput" type="number" step="0.01" min="0"
+                class="w-28 px-2 py-1 rounded-lg text-sm font-semibold bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700" />
+              <div class="flex-1 text-right text-xs">
+                降本率 <strong id="calcSavePct" class="text-emerald-600 dark:text-emerald-400">--</strong>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-blue-200/50 dark:border-blue-800/40">
+              <span>1K 批量直省金额：</span>
+              <strong id="calcSave1k" class="text-emerald-700 dark:text-emerald-300 text-sm">--</strong>
+            </div>
+          </div>
+
+          <!-- 单料号价格走势图 -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-xs mb-1" style="color: var(--text-sub)">
+              <span>历史价格趋势</span>
+              <span id="trendHint">--</span>
+            </div>
+            <div id="trendChart" class="w-full h-48"></div>
+          </div>
+        </div>
+
+        <!-- 6大规格组对数中位价对比图 -->
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold">各规格组中位价断层对比（对数刻度）</h3>
+          </div>
+          <p class="text-[11px] mb-2" style="color: var(--text-sub)">直观展示常规车规与 200℃ 超高温 / 微波射频的百倍溢价空间</p>
+          <div id="groupBarChart" class="w-full h-56"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 内置 2026-12-22 真实基准数据（当直接双击本地 HTML 无法 fetch 时自动兜底）
+    const FALLBACK_DATA = {"updated_at": "2026-12-22 09:00", "currency": "CNY (含13%增值税)", "price_tier": "100片批量单价", "watchlist": [{"id": 1, "series": "CCG", "group_code": "CCG-小尺寸", "group_label": "高频标准 · 0603/250V", "scene": "射频前端/高频滤波", "brand": "Murata", "mpn": "GQM1875C2E4R0WB12D", "spec": "0603 / 4pF / 250V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.48, "domestic_is_estimate": true}, {"id": 2, "series": "CCG", "group_code": "CCG-小尺寸", "group_label": "高频标准 · 0603/250V", "scene": "射频前端/高频滤波", "brand": "NOVACAP", "mpn": "C06CF100F-9ZN-X0T", "spec": "0603 / 10pF / 250V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 12.09, "domestic_is_estimate": true}, {"id": 3, "series": "CCG", "group_code": "CCG-小尺寸", "group_label": "高频标准 · 0603/250V", "scene": "射频前端/高频滤波", "brand": "Murata", "mpn": "GQM1875C2ER30WB12D", "spec": "0603 / 0.3pF / 250V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.57, "domestic_is_estimate": true}, {"id": 4, "series": "CCG", "group_code": "CCG-高压", "group_label": "高频高压 · 1210/1kV", "scene": "高Q谐振/通信功放", "brand": "TDK", "mpn": "C3225C0G3A223J250AC", "spec": "1210 / 22nF / 1000V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 3.17, "domestic_is_estimate": true}, {"id": 5, "series": "CCG", "group_code": "CCG-高压", "group_label": "高频高压 · 1210/1kV", "scene": "高Q谐振/通信功放", "brand": "Murata", "mpn": "GCM32E5C3A103JX01K", "spec": "1210 / 10000pF / 1000V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 1.47, "domestic_is_estimate": true}, {"id": 6, "series": "CCG", "group_code": "CCG-高压", "group_label": "高频高压 · 1210/1kV", "scene": "高Q谐振/通信功放", "brand": "Vishay", "mpn": "VJ1210A222JXGTW1HV", "spec": "1210 / 2.2nF / 1000V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.85, "domestic_is_estimate": true}, {"id": 7, "series": "CCW", "group_code": "CCW-微波", "group_label": "微波射频 · 1111方形", "scene": "基站功放/雷达匹配", "brand": "ATC", "mpn": "700B222JTN50XT1K", "spec": "1111 / 2200pF / 50V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 101.23, "domestic_is_estimate": true}, {"id": 8, "series": "CCW", "group_code": "CCW-微波", "group_label": "微波射频 · 1111方形", "scene": "基站功放/雷达匹配", "brand": "ATC", "mpn": "700B512JT50XT1K", "spec": "1111 / 5100pF / 50V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 135.43, "domestic_is_estimate": true}, {"id": 9, "series": "CCW", "group_code": "CCW-微波", "group_label": "微波射频 · 1111方形", "scene": "基站功放/雷达匹配", "brand": "ATC", "mpn": "700B151JT300XT", "spec": "1111 / 150pF / 300V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 22.45, "domestic_is_estimate": true}, {"id": 10, "series": "CTB", "group_code": "CTB-车规", "group_label": "车规高温 · 150℃ X8R/L", "scene": "汽车电子/引擎舱", "brand": "TDK", "mpn": "CGA4J3X8R1E474K125AB", "spec": "0805 / 470nF / 25V / X8R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.42, "domestic_is_estimate": true}, {"id": 11, "series": "CTB", "group_code": "CTB-车规", "group_label": "车规高温 · 150℃ X8R/L", "scene": "汽车电子/引擎舱", "brand": "TDK", "mpn": "C2012X8R1E474K125AB", "spec": "0805 / 470nF / 25V / X8R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.36, "domestic_is_estimate": true}, {"id": 12, "series": "CTB", "group_code": "CTB-车规", "group_label": "车规高温 · 150℃ X8R/L", "scene": "汽车电子/引擎舱", "brand": "TDK", "mpn": "CGA4J3X8R1E474K125AE", "spec": "0805 / 470nF / 25V / X8R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.51, "domestic_is_estimate": true}, {"id": 13, "series": "CTB", "group_code": "CTB-车规", "group_label": "车规高温 · 150℃ X8R/L", "scene": "汽车电子/引擎舱", "brand": "Samsung", "mpn": "CL21E474KAF4PNE", "spec": "0805 / 470nF / 25V / X8L", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 1.08, "domestic_is_estimate": true}, {"id": 14, "series": "CTB", "group_code": "CTB-车规", "group_label": "车规高温 · 150℃ X8R/L", "scene": "汽车电子/引擎舱", "brand": "Samsung", "mpn": "CL10E104KC8VPNC", "spec": "0603 / 100nF / 100V / X8L", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 0.5, "domestic_is_estimate": true}, {"id": 15, "series": "CTG", "group_code": "CTG-超高温", "group_label": "超高温 · 2220/200℃", "scene": "油气井/航空/工业炉", "brand": "KEMET", "mpn": "C2220H474J5GACTU", "spec": "2220 / 470nF / 50V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 223.24, "domestic_is_estimate": true}, {"id": 16, "series": "CTG", "group_code": "CTG-超高温", "group_label": "超高温 · 2220/200℃", "scene": "油气井/航空/工业炉", "brand": "KEMET", "mpn": "C2220H362JGGACTU", "spec": "2220 / 3600pF / 2000V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 68.45, "domestic_is_estimate": true}, {"id": 17, "series": "CTG", "group_code": "CTG-超高温", "group_label": "超高温 · 2220/200℃", "scene": "油气井/航空/工业炉", "brand": "KEMET", "mpn": "C2220H123JDGACTU", "spec": "2220 / 12nF / 1000V / C0G", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 127.9, "domestic_is_estimate": true}, {"id": 18, "series": "CTM", "group_code": "CTM-脉冲", "group_label": "高压脉冲 · 2225/3kV", "scene": "高压储能/点火起爆", "brand": "KYOCERA AVX", "mpn": "2225HC153KAT1A", "spec": "2225 / 15nF / 3000V / X7R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 9.61, "domestic_is_estimate": true}, {"id": 19, "series": "CTM", "group_code": "CTM-脉冲", "group_label": "高压脉冲 · 2225/3kV", "scene": "高压储能/点火起爆", "brand": "Vishay", "mpn": "HV2225Y222KXHATHV", "spec": "2225 / 2200pF / 3000V / X7R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 8.17, "domestic_is_estimate": true}, {"id": 20, "series": "CTM", "group_code": "CTM-脉冲", "group_label": "高压脉冲 · 2225/3kV", "scene": "高压储能/点火起爆", "brand": "KEMET", "mpn": "C2225X103KHRACTU", "spec": "2225 / 10000pF / 3000V / X7R", "source": "Digi-Key", "price_tier": "100片含税(CNY)", "domestic_ref_price": 7.71, "domestic_is_estimate": true}], "snapshots": [{"date": "2026-12-22", "source_file": "workbuddy_mlcc_quotes_v2.csv", "items": [{"mpn": "GQM1875C2E4R0WB12D", "price_rmb": 0.97, "domestic_rmb": 0.48, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C06CF100F-9ZN-X0T", "price_rmb": 24.17, "domestic_rmb": 12.09, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "GQM1875C2ER30WB12D", "price_rmb": 1.13, "domestic_rmb": 0.57, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C3225C0G3A223J250AC", "price_rmb": 6.34, "domestic_rmb": 3.17, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "GCM32E5C3A103JX01K", "price_rmb": 2.95, "domestic_rmb": 1.47, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "VJ1210A222JXGTW1HV", "price_rmb": 1.7, "domestic_rmb": 0.85, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "700B222JTN50XT1K", "price_rmb": 202.46, "domestic_rmb": 101.23, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "700B512JT50XT1K", "price_rmb": 270.86, "domestic_rmb": 135.43, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "700B151JT300XT", "price_rmb": 44.89, "domestic_rmb": 22.45, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "CGA4J3X8R1E474K125AB", "price_rmb": 0.84, "domestic_rmb": 0.42, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C2012X8R1E474K125AB", "price_rmb": 0.72, "domestic_rmb": 0.36, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "CGA4J3X8R1E474K125AE", "price_rmb": 1.01, "domestic_rmb": 0.51, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "CL21E474KAF4PNE", "price_rmb": 2.17, "domestic_rmb": 1.08, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "CL10E104KC8VPNC", "price_rmb": 1.0, "domestic_rmb": 0.5, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C2220H474J5GACTU", "price_rmb": 446.47, "domestic_rmb": 223.24, "lead_time": "现货", "stock_status": "紧张", "carried_forward": false}, {"mpn": "C2220H362JGGACTU", "price_rmb": 136.91, "domestic_rmb": 68.45, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C2220H123JDGACTU", "price_rmb": 255.8, "domestic_rmb": 127.9, "lead_time": "现货", "stock_status": "紧张", "carried_forward": false}, {"mpn": "2225HC153KAT1A", "price_rmb": 19.21, "domestic_rmb": 9.61, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "HV2225Y222KXHATHV", "price_rmb": 16.35, "domestic_rmb": 8.17, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}, {"mpn": "C2225X103KHRACTU", "price_rmb": 15.42, "domestic_rmb": 7.71, "lead_time": "现货", "stock_status": "正常", "carried_forward": false}]}]};
+
+    let appData = null;
+    let isKPrice = false;
+    let isInternal = new URLSearchParams(window.location.search).get('mode') === 'internal';
+    let selectedMpn = null;
+    let customDomPrices = {};
+    let trendChart = null;
+    let barChart = null;
+
+    function fmtPrice(val) {
+      if (val === null || val === undefined || isNaN(val)) return '--';
+      const v = isKPrice ? val * 1000 : val;
+      if (isKPrice) return '¥' + v.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      return '¥' + v.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('./data/history.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        appData = await res.json();
+      } catch (e) {
+        appData = JSON.parse(JSON.stringify(FALLBACK_DATA));
+      }
+      initFilters();
+      if (appData.watchlist.length) selectedMpn = appData.watchlist[14]?.mpn || appData.watchlist[0].mpn;
+      applyModeUI();
+      renderAll();
+    }
+
+    function getLatestAndPrev() {
+      const snaps = appData.snapshots || [];
+      const latest = snaps[snaps.length - 1] || { date: '--', items: [] };
+      const prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
+      const latestMap = {}, prevMap = {};
+      latest.items.forEach(i => latestMap[i.mpn] = i);
+      if (prev) prev.items.forEach(i => prevMap[i.mpn] = i);
+      return { latest, prev, latestMap, prevMap, days: snaps.length };
+    }
+
+    function initFilters() {
+      const gSel = document.getElementById('groupFilter');
+      const bSel = document.getElementById('brandFilter');
+      const groups = [...new Set(appData.watchlist.map(w => w.group_code))];
+      const brands = [...new Set(appData.watchlist.map(w => w.brand))].sort();
+      gSel.innerHTML = '<option value="ALL">全部规格组</option>' + groups.map(g => `<option value="${g}">${g}</option>`).join('');
+      bSel.innerHTML = '<option value="ALL">全部品牌</option>' + brands.map(b => `<option value="${b}">${b}</option>`).join('');
+    }
+
+    function applyModeUI() {
+      document.querySelectorAll('.internal-only').forEach(el => {
+        el.classList.toggle('hidden', !isInternal);
+      });
+      const badge = document.getElementById('modeBadge');
+      const btn = document.getElementById('modeToggle');
+      if (isInternal) {
+        badge.textContent = '内部测算版';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 font-medium';
+        btn.textContent = '🔓 返回公开版';
+      } else {
+        badge.textContent = '公开行情版';
+        badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium';
+        btn.textContent = '🔒 内部测算';
+      }
+    }
+
+    function getFilteredWatchlist() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const g = document.getElementById('groupFilter').value;
+      const b = document.getElementById('brandFilter').value;
+      return appData.watchlist.filter(w => {
+        if (g !== 'ALL' && w.group_code !== g) return false;
+        if (b !== 'ALL' && w.brand !== b) return false;
+        if (q) {
+          const hay = `${w.series} ${w.group_label} ${w.scene} ${w.brand} ${w.mpn} ${w.spec}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      const { latest, prevMap, latestMap, days } = getLatestAndPrev();
+      document.getElementById('updatedAt').textContent = appData.updated_at || latest.date;
+      document.getElementById('priceTier').textContent = appData.price_tier || '100片含税人民币';
+      document.getElementById('kpiTotal').textContent = appData.watchlist.length;
+      document.getElementById('kpiDays').textContent = `已归档 ${days} 天真实行情`;
+      document.getElementById('thPrice').textContent = isKPrice ? '市场K价 (RMB/K)' : '市场参考价 (RMB/PCS)';
+
+      // 分组聚合
+      const groupOrder = [];
+      const groupBuckets = {};
+      let alertCount = 0;
+      appData.watchlist.forEach(w => {
+        if (!groupBuckets[w.group_code]) {
+          groupOrder.push(w.group_code);
+          groupBuckets[w.group_code] = { label: w.group_label, scene: w.scene, prices: [], alerts: 0 };
+        }
+        const item = latestMap[w.mpn];
+        if (item) {
+          groupBuckets[w.group_code].prices.push(item.price_rmb);
+          if (item.stock_status === '紧张' || item.stock_status === '缺货') {
+            groupBuckets[w.group_code].alerts++;
+            alertCount++;
+          }
+        }
+      });
+
+      document.getElementById('kpiAlert').textContent = alertCount + ' 颗';
+      document.getElementById('kpiHighTemp').textContent = fmtPrice(median(groupBuckets['CTG-超高温']?.prices || []));
+      document.getElementById('kpiRF').textContent = fmtPrice(median(groupBuckets['CCW-微波']?.prices || []));
+
+      // 渲染 6 大分组卡片
+      const activeG = document.getElementById('groupFilter').value;
+      document.getElementById('groupCards').innerHTML = groupOrder.map(code => {
+        const g = groupBuckets[code];
+        const med = median(g.prices);
+        const isActive = activeG === code;
+        return `
+          <button onclick="selectGroup('${code}')" class="snap-start shrink-0 w-44 text-left glass rounded-2xl p-3 transition border ${isActive ? 'ring-2 ring-amber-500 border-amber-500' : 'hover:border-amber-400/60'}">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300">${code}</span>
+              ${g.alerts ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">${g.alerts}紧张</span>` : '<span class="text-[10px] text-emerald-600 dark:text-emerald-400">现货足</span>'}
+            </div>
+            <div class="text-base font-bold mt-1.5">${fmtPrice(med)}</div>
+            <div class="text-[11px] truncate mt-0.5" style="color: var(--text-sub)">${g.scene}</div>
+          </button>`;
+      }).join('');
+
+      // 渲染列表（桌面 + 手机）
+      const rows = getFilteredWatchlist();
+      const tbody = document.getElementById('desktopTableBody');
+      const mobileList = document.getElementById('mobileCardList');
+
+      tbody.innerHTML = rows.map(w => {
+        const item = latestMap[w.mpn] || { price_rmb: 0, domestic_rmb: 0, stock_status: '-' };
+        const domVal = customDomPrices[w.mpn] ?? item.domestic_rmb;
+        const isSel = w.mpn === selectedMpn;
+        const badgeCls = item.stock_status === '紧张' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' :
+                         item.stock_status === '缺货' ? 'bg-red-200 text-red-800' :
+                         item.stock_status === '沿用前日' ? 'bg-amber-100 text-amber-800' :
+                         'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+        return `
+          <tr onclick="selectMpn('${w.mpn}')" class="cursor-pointer transition ${isSel ? 'bg-amber-50/90 dark:bg-amber-900/20' : 'hover:bg-slate-100/60 dark:hover:bg-slate-800/50'}">
+            <td class="py-2.5 px-3">
+              <div class="font-bold">${w.series}</div>
+              <div class="text-[11px]" style="color: var(--text-sub)">${w.scene}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-semibold">${w.brand} · <span class="font-mono">${w.mpn}</span></div>
+              <div class="text-[11px]" style="color: var(--text-sub)">${w.spec}</div>
+            </td>
+            <td class="py-2.5 px-3 text-right font-bold font-mono">${fmtPrice(item.price_rmb)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-blue-600 dark:text-blue-400 internal-only ${isInternal ? '' : 'hidden'}">${fmtPrice(domVal)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeCls}">${item.stock_status}</span>
+            </td>
+          </tr>`;
+      }).join('');
+
+      mobileList.innerHTML = rows.map(w => {
+        const item = latestMap[w.mpn] || { price_rmb: 0, domestic_rmb: 0, stock_status: '-' };
+        const domVal = customDomPrices[w.mpn] ?? item.domestic_rmb;
+        const isSel = w.mpn === selectedMpn;
+        const badgeCls = item.stock_status === '紧张' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' :
+                         'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+        return `
+          <div onclick="selectMpn('${w.mpn}', true)" class="glass rounded-2xl p-3.5 transition ${isSel ? 'ring-2 ring-amber-500' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">${w.series}</span>
+                <span class="text-xs font-semibold">${w.brand}</span>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${badgeCls}">${item.stock_status}</span>
+            </div>
+            <div class="font-mono text-sm font-bold mt-1.5 break-all">${w.mpn}</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-sub)">${w.spec} · ${w.scene}</div>
+            <div class="flex items-end justify-between mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+              <div>
+                <span class="text-[11px]" style="color: var(--text-sub)">${isKPrice ? '市场K价' : '市场单片价'}</span>
+                <div class="text-base font-bold font-mono text-amber-600 dark:text-amber-400">${fmtPrice(item.price_rmb)}</div>
+              </div>
+              <div class="text-right internal-only ${isInternal ? '' : 'hidden'}">
+                <span class="text-[11px]" style="color: var(--text-sub)">国产对标</span>
+                <div class="text-sm font-bold font-mono text-blue-600 dark:text-blue-400">${fmtPrice(domVal)}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      renderDetail();
+      renderGroupBarChart(groupOrder, groupBuckets);
+    }
+
+    function selectGroup(code) {
+      const sel = document.getElementById('groupFilter');
+      sel.value = sel.value === code ? 'ALL' : code;
+      renderAll();
+    }
+
+    function selectMpn(mpn, scrollToDetail = false) {
+      selectedMpn = mpn;
+      renderAll();
+      if (scrollToDetail) {
+        document.getElementById('detailMpn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderDetail() {
+      const w = appData.watchlist.find(x => x.mpn === selectedMpn) || appData.watchlist[0];
+      if (!w) return;
+      const { latestMap, prevMap } = getLatestAndPrev();
+      const item = latestMap[w.mpn] || { price_rmb: 0, domestic_rmb: 0 };
+      const prev = prevMap[w.mpn];
+
+      document.getElementById('detailSeries').textContent = w.group_label;
+      document.getElementById('detailScene').textContent = w.scene;
+      document.getElementById('detailMpn').textContent = `${w.brand} · ${w.mpn}`;
+      document.getElementById('detailSpec').textContent = w.spec;
+      document.getElementById('detailPrice').textContent = fmtPrice(item.price_rmb);
+
+      const deltaEl = document.getElementById('detailDelta');
+      if (prev && prev.price_rmb > 0) {
+        const diff = ((item.price_rmb - prev.price_rmb) / prev.price_rmb) * 100;
+        const sign = diff > 0 ? '+' : '';
+        deltaEl.textContent = `较前日 ${sign}${diff.toFixed(1)}%`;
+        deltaEl.className = 'text-[11px] mt-0.5 ' + (diff > 0 ? 'text-rose-500' : diff < 0 ? 'text-emerald-500' : 'text-slate-400');
+      } else {
+        deltaEl.textContent = '首日基准价';
+        deltaEl.className = 'text-[11px] mt-0.5 text-slate-400';
+      }
+
+      // 内部测算框
+      const domVal = customDomPrices[w.mpn] ?? item.domestic_rmb;
+      document.getElementById('domPriceInput').value = domVal;
+      document.getElementById('detailDomTag').textContent = customDomPrices[w.mpn] !== undefined ? '手动测算价' : (w.domestic_is_estimate ? '5折估算值' : '已录入底价');
+      updateCalc(item.price_rmb, domVal);
+
+      // 历史走势图
+      const dates = [];
+      const marketSeries = [];
+      const domSeries = [];
+      const mult = isKPrice ? 1000 : 1;
+
+      (appData.snapshots || []).forEach(snap => {
+        const found = snap.items.find(i => i.mpn === w.mpn);
+        if (found) {
+          dates.push(snap.date.slice(5));
+          marketSeries.push(Number((found.price_rmb * mult).toFixed(2)));
+          const dVal = customDomPrices[w.mpn] ?? found.domestic_rmb;
+          domSeries.push(Number((dVal * mult).toFixed(2)));
+        }
+      });
+
+      document.getElementById('trendHint').textContent = dates.length <= 1 ? '每日抓取后自动连线' : `共 ${dates.length} 天走势`;
+
+      if (!trendChart) trendChart = echarts.init(document.getElementById('trendChart'));
+      const isDark = document.documentElement.classList.contains('dark');
+      const txtColor = isDark ? '#94a3b8' : '#64748b';
+      const seriesList = [{
+        name: '海外标杆价',
+        type: 'line',
+        smooth: true,
+        symbolSize: 8,
+        data: marketSeries,
+        itemStyle: { color: '#d97706' },
+        areaStyle: { color: 'rgba(217, 119, 6, 0.12)' }
+      }];
+      if (isInternal) {
+        seriesList.push({
+          name: '国产对标价',
+          type: 'line',
+          smooth: true,
+          symbolSize: 7,
+          data: domSeries,
+          lineStyle: { type: 'dashed' },
+          itemStyle: { color: '#2563eb' }
+        });
+      }
+      trendChart.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { top: 24, right: 16, bottom: 24, left: 48 },
+        xAxis: { type: 'category', data: dates, axisLabel: { color: txtColor, fontSize: 11 } },
+        yAxis: { type: 'value', axisLabel: { color: txtColor, fontSize: 11 }, splitLine: { lineStyle: { color: isDark ? '#334155' : '#e2e8f0' } } },
+        series: seriesList
+      }, true);
+    }
+
+    function updateCalc(marketPcs, domPcs) {
+      if (!marketPcs || marketPcs <= 0) {
+        document.getElementById('calcSavePct').textContent = '--';
+        document.getElementById('calcSave1k').textContent = '--';
+        return;
+      }
+      const savePcs = marketPcs - domPcs;
+      const pct = (savePcs / marketPcs) * 100;
+      document.getElementById('calcSavePct').textContent = pct.toFixed(1) + '%';
+      document.getElementById('calcSave1k').textContent = '¥' + (savePcs * 1000).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+    }
+
+    function renderGroupBarChart(groupOrder, groupBuckets) {
+      if (!barChart) barChart = echarts.init(document.getElementById('groupBarChart'));
+      const isDark = document.documentElement.classList.contains('dark');
+      const txtColor = isDark ? '#94a3b8' : '#64748b';
+      const mult = isKPrice ? 1000 : 1;
+      const dataVals = groupOrder.map(c => Number((median(groupBuckets[c].prices) * mult).toFixed(2)));
+
+      barChart.setOption({
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: params => `${params[0].name}<br/>中位价：<strong>¥${params[0].value.toLocaleString()}</strong>`
+        },
+        grid: { top: 18, right: 18, bottom: 38, left: 52 },
+        xAxis: {
+          type: 'category',
+          data: groupOrder,
+          axisLabel: { color: txtColor, fontSize: 10, interval: 0, rotate: 18 }
+        },
+        yAxis: {
+          type: 'log',
+          axisLabel: { color: txtColor, fontSize: 10 },
+          splitLine: { lineStyle: { color: isDark ? '#334155' : '#e2e8f0' } }
+        },
+        series: [{
+          type: 'bar',
+          barWidth: '52%',
+          data: dataVals.map((v, i) => ({
+            value: v,
+            itemStyle: {
+              borderRadius: [6, 6, 0, 0],
+              color: i === 4 ? '#ea580c' : i === 2 ? '#4f46e5' : '#0ea5e9'
+            }
+          }))
+        }]
+      }, true);
+    }
+
+    // 事件绑定
+    document.getElementById('unitToggle').addEventListener('click', (e) => {
+      isKPrice = !isKPrice;
+      e.target.textContent = isKPrice ? 'K价 (RMB/K)' : '单片价 (RMB/PCS)';
+      renderAll();
+    });
+
+    document.getElementById('modeToggle').addEventListener('click', () => {
+      if (!isInternal) {
+        const pwd = prompt('请输入内部视角口令（默认 8888）：', '8888');
+        if (pwd !== '8888') return;
+      }
+      isInternal = !isInternal;
+      applyModeUI();
+      renderAll();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      e.target.textContent = isDark ? '☀️' : '🌙';
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderAll);
+    document.getElementById('groupFilter').addEventListener('change', renderAll);
+    document.getElementById('brandFilter').addEventListener('change', renderAll);
+    document.getElementById('resetFilter').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('groupFilter').value = 'ALL';
+      document.getElementById('brandFilter').value = 'ALL';
+      renderAll();
+    });
+
+    document.getElementById('domPriceInput').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (isNaN(val) || !selectedMpn) return;
+      customDomPrices[selectedMpn] = val;
+      const { latestMap } = getLatestAndPrev();
+      updateCalc(latestMap[selectedMpn]?.price_rmb || 0, val);
+      renderAll();
+    });
+
+    // 本地临时 CSV 导入预览
+    document.getElementById('csvInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return;
+        const headers = lines[0].split(',').map(h => h.trim());
+        const idxMpn = headers.indexOf('料号');
+        const idxP = headers.indexOf('市场参考价(RMB/PCS)');
+        const idxD = headers.indexOf('国产对标价(RMB/PCS)');
+        const idxS = headers.indexOf('库存状态');
+        if (idxMpn < 0 || idxP < 0) { alert('CSV 缺少“料号”或“市场参考价(RMB/PCS)”列'); return; }
+        const today = new Date().toISOString().slice(0, 10);
+        const items = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.trim());
+          if (!cols[idxMpn]) continue;
+          const p = parseFloat(cols[idxP]) || 0;
+          const d = idxD >= 0 ? (parseFloat(cols[idxD]) || p * 0.5) : p * 0.5;
+          items.push({
+            mpn: cols[idxMpn],
+            price_rmb: p,
+            domestic_rmb: d,
+            lead_time: '现货',
+            stock_status: idxS >= 0 ? (cols[idxS] || '正常') : '正常',
+            carried_forward: false
+          });
+        }
+        appData.snapshots = appData.snapshots.filter(s => s.date !== today);
+        appData.snapshots.push({ date: today, source_file: file.name, items });
+        appData.updated_at = today + ' (本地导入)';
+        renderAll();
+        alert(`已成功导入 ${items.length} 条数据（日期：${today}）`);
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    window.addEventListener('resize', () => {
+      trendChart && trendChart.resize();
+      barChart && barChart.resize();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

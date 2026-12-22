@@ -1,0 +1,455 @@
+{
+  "updated_at": "2026-12-22 14:50",
+  "currency": "CNY (含13%增值税)",
+  "price_tier": "100片批量单价",
+  "watchlist": [
+    {
+      "id": 1,
+      "series": "CCG",
+      "group_code": "CCG-小尺寸",
+      "group_label": "高频标准 · 0603/250V",
+      "scene": "射频前端/高频滤波",
+      "brand": "Murata",
+      "mpn": "GQM1875C2E4R0WB12D",
+      "spec": "0603 / 4pF / 250V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.48,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 2,
+      "series": "CCG",
+      "group_code": "CCG-小尺寸",
+      "group_label": "高频标准 · 0603/250V",
+      "scene": "射频前端/高频滤波",
+      "brand": "NOVACAP",
+      "mpn": "C06CF100F-9ZN-X0T",
+      "spec": "0603 / 10pF / 250V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 12.09,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 3,
+      "series": "CCG",
+      "group_code": "CCG-小尺寸",
+      "group_label": "高频标准 · 0603/250V",
+      "scene": "射频前端/高频滤波",
+      "brand": "Murata",
+      "mpn": "GQM1875C2ER30WB12D",
+      "spec": "0603 / 0.3pF / 250V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.57,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 4,
+      "series": "CCG",
+      "group_code": "CCG-高压",
+      "group_label": "高频高压 · 1210/1kV",
+      "scene": "高Q谐振/通信功放",
+      "brand": "TDK",
+      "mpn": "C3225C0G3A223J250AC",
+      "spec": "1210 / 22nF / 1000V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 3.17,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 5,
+      "series": "CCG",
+      "group_code": "CCG-高压",
+      "group_label": "高频高压 · 1210/1kV",
+      "scene": "高Q谐振/通信功放",
+      "brand": "Murata",
+      "mpn": "GCM32E5C3A103JX01K",
+      "spec": "1210 / 10000pF / 1000V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 1.47,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 6,
+      "series": "CCG",
+      "group_code": "CCG-高压",
+      "group_label": "高频高压 · 1210/1kV",
+      "scene": "高Q谐振/通信功放",
+      "brand": "Vishay",
+      "mpn": "VJ1210A222JXGTW1HV",
+      "spec": "1210 / 2.2nF / 1000V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.85,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 7,
+      "series": "CCW",
+      "group_code": "CCW-微波",
+      "group_label": "微波射频 · 1111方形",
+      "scene": "基站功放/雷达匹配",
+      "brand": "ATC",
+      "mpn": "700B222JTN50XT1K",
+      "spec": "1111 / 2200pF / 50V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 101.23,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 8,
+      "series": "CCW",
+      "group_code": "CCW-微波",
+      "group_label": "微波射频 · 1111方形",
+      "scene": "基站功放/雷达匹配",
+      "brand": "ATC",
+      "mpn": "700B512JT50XT1K",
+      "spec": "1111 / 5100pF / 50V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 135.43,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 9,
+      "series": "CCW",
+      "group_code": "CCW-微波",
+      "group_label": "微波射频 · 1111方形",
+      "scene": "基站功放/雷达匹配",
+      "brand": "ATC",
+      "mpn": "700B151JT300XT",
+      "spec": "1111 / 150pF / 300V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 22.45,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 10,
+      "series": "CTB",
+      "group_code": "CTB-车规",
+      "group_label": "车规高温 · 150℃ X8R/L",
+      "scene": "汽车电子/引擎舱",
+      "brand": "TDK",
+      "mpn": "CGA4J3X8R1E474K125AB",
+      "spec": "0805 / 470nF / 25V / X8R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.42,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 11,
+      "series": "CTB",
+      "group_code": "CTB-车规",
+      "group_label": "车规高温 · 150℃ X8R/L",
+      "scene": "汽车电子/引擎舱",
+      "brand": "TDK",
+      "mpn": "C2012X8R1E474K125AB",
+      "spec": "0805 / 470nF / 25V / X8R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.36,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 12,
+      "series": "CTB",
+      "group_code": "CTB-车规",
+      "group_label": "车规高温 · 150℃ X8R/L",
+      "scene": "汽车电子/引擎舱",
+      "brand": "TDK",
+      "mpn": "CGA4J3X8R1E474K125AE",
+      "spec": "0805 / 470nF / 25V / X8R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.51,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 13,
+      "series": "CTB",
+      "group_code": "CTB-车规",
+      "group_label": "车规高温 · 150℃ X8R/L",
+      "scene": "汽车电子/引擎舱",
+      "brand": "Samsung",
+      "mpn": "CL21E474KAF4PNE",
+      "spec": "0805 / 470nF / 25V / X8L",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 1.08,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 14,
+      "series": "CTB",
+      "group_code": "CTB-车规",
+      "group_label": "车规高温 · 150℃ X8R/L",
+      "scene": "汽车电子/引擎舱",
+      "brand": "Samsung",
+      "mpn": "CL10E104KC8VPNC",
+      "spec": "0603 / 100nF / 100V / X8L",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 0.5,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 15,
+      "series": "CTG",
+      "group_code": "CTG-超高温",
+      "group_label": "超高温 · 2220/200℃",
+      "scene": "油气井/航空/工业炉",
+      "brand": "KEMET",
+      "mpn": "C2220H474J5GACTU",
+      "spec": "2220 / 470nF / 50V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 223.24,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 16,
+      "series": "CTG",
+      "group_code": "CTG-超高温",
+      "group_label": "超高温 · 2220/200℃",
+      "scene": "油气井/航空/工业炉",
+      "brand": "KEMET",
+      "mpn": "C2220H362JGGACTU",
+      "spec": "2220 / 3600pF / 2000V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 68.45,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 17,
+      "series": "CTG",
+      "group_code": "CTG-超高温",
+      "group_label": "超高温 · 2220/200℃",
+      "scene": "油气井/航空/工业炉",
+      "brand": "KEMET",
+      "mpn": "C2220H123JDGACTU",
+      "spec": "2220 / 12nF / 1000V / C0G",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 127.9,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 18,
+      "series": "CTM",
+      "group_code": "CTM-脉冲",
+      "group_label": "高压脉冲 · 2225/3kV",
+      "scene": "高压储能/点火起爆",
+      "brand": "KYOCERA AVX",
+      "mpn": "2225HC153KAT1A",
+      "spec": "2225 / 15nF / 3000V / X7R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 9.61,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 19,
+      "series": "CTM",
+      "group_code": "CTM-脉冲",
+      "group_label": "高压脉冲 · 2225/3kV",
+      "scene": "高压储能/点火起爆",
+      "brand": "Vishay",
+      "mpn": "HV2225Y222KXHATHV",
+      "spec": "2225 / 2200pF / 3000V / X7R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 8.17,
+      "domestic_is_estimate": true
+    },
+    {
+      "id": 20,
+      "series": "CTM",
+      "group_code": "CTM-脉冲",
+      "group_label": "高压脉冲 · 2225/3kV",
+      "scene": "高压储能/点火起爆",
+      "brand": "KEMET",
+      "mpn": "C2225X103KHRACTU",
+      "spec": "2225 / 10000pF / 3000V / X7R",
+      "source": "Digi-Key",
+      "price_tier": "100片含税(CNY)",
+      "domestic_ref_price": 7.71,
+      "domestic_is_estimate": true
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-22",
+      "source_file": "workbuddy_mlcc_quotes_20261222.csv",
+      "items": [
+        {
+          "mpn": "GQM1875C2E4R0WB12D",
+          "price_rmb": 0.97,
+          "domestic_rmb": 0.48,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C06CF100F-9ZN-X0T",
+          "price_rmb": 24.17,
+          "domestic_rmb": 12.09,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "GQM1875C2ER30WB12D",
+          "price_rmb": 1.13,
+          "domestic_rmb": 0.57,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C3225C0G3A223J250AC",
+          "price_rmb": 6.34,
+          "domestic_rmb": 3.17,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "GCM32E5C3A103JX01K",
+          "price_rmb": 2.95,
+          "domestic_rmb": 1.47,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "VJ1210A222JXGTW1HV",
+          "price_rmb": 1.7,
+          "domestic_rmb": 0.85,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "700B222JTN50XT1K",
+          "price_rmb": 202.46,
+          "domestic_rmb": 101.23,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "700B512JT50XT1K",
+          "price_rmb": 270.86,
+          "domestic_rmb": 135.43,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "700B151JT300XT",
+          "price_rmb": 44.89,
+          "domestic_rmb": 22.45,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "CGA4J3X8R1E474K125AB",
+          "price_rmb": 0.84,
+          "domestic_rmb": 0.42,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C2012X8R1E474K125AB",
+          "price_rmb": 0.72,
+          "domestic_rmb": 0.36,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "CGA4J3X8R1E474K125AE",
+          "price_rmb": 1.01,
+          "domestic_rmb": 0.51,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "CL21E474KAF4PNE",
+          "price_rmb": 2.17,
+          "domestic_rmb": 1.08,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "CL10E104KC8VPNC",
+          "price_rmb": 1.0,
+          "domestic_rmb": 0.5,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C2220H474J5GACTU",
+          "price_rmb": 446.47,
+          "domestic_rmb": 223.24,
+          "lead_time": "现货",
+          "stock_status": "紧张",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C2220H362JGGACTU",
+          "price_rmb": 136.91,
+          "domestic_rmb": 68.45,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C2220H123JDGACTU",
+          "price_rmb": 255.8,
+          "domestic_rmb": 127.9,
+          "lead_time": "现货",
+          "stock_status": "紧张",
+          "carried_forward": false
+        },
+        {
+          "mpn": "2225HC153KAT1A",
+          "price_rmb": 19.21,
+          "domestic_rmb": 9.61,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "HV2225Y222KXHATHV",
+          "price_rmb": 16.35,
+          "domestic_rmb": 8.17,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        },
+        {
+          "mpn": "C2225X103KHRACTU",
+          "price_rmb": 15.42,
+          "domestic_rmb": 7.71,
+          "lead_time": "现货",
+          "stock_status": "正常",
+          "carried_forward": false
+        }
+      ]
+    }
+  ]
+}
